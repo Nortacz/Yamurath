@@ -1,0 +1,18 @@
+# Modely a textury jsou z balicku Fab a Epic: smi byt ve hre, ne volne ke stazeni. Content se neposila cely.
+/Content/
+/Zdroje/
+/Hra/
+
+# Vytvori si Unreal sam
+/Binaries/
+/Intermediate/
+/DerivedDataCache/
+/Saved/
+/.vs/
+*.sln
+__pycache__/
+/Build/
+
+# Skripty jen pro tenhle pocitac a filmy (hotova hra je ke stazeni v Releases)
+/Tools/pomocne/
+*.mp4
