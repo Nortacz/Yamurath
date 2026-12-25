@@ -85,7 +85,8 @@ void SMetinTitle::ShowMenu()
 			]
 			+ SHorizontalBox::Slot().FillWidth(0.38f)
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(70.0f, 0.0f, 0.0f, 20.0f)[ List ]);
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(70.0f, 0.0f, 0.0f, 20.0f)[ List ]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(116.0f, 0.0f, 0.0f, 28.0f)[ MetinStyle::Text(TEXT("by Jakub Linart"), 13, MetinStyle::Pale, TEXT("Regular")) ]);
 }
 
 void SMetinTitle::Choose(int32 Slot)

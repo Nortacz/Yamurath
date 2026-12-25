@@ -13,7 +13,7 @@
 <!-- upoutavka -->
 [![Watch the trailer / Pustit upoutávku](Snimky/trailer.gif)](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_trailer_EN.mp4)
 
-**▶ Full trailer in 1440p / Celá upoutávka ve 1440p:** [English subtitles](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_trailer_EN.mp4) · [české titulky](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_upoutavka_CZ.mp4)
+**▶ Full trailer in 1440p / Celá upoutávka ve 1440p:** [English subtitles](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_trailer_EN.mp4) · [české titulky](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_upoutavka_CZ.mp4) · MP4, 229 MB
 <!-- /upoutavka -->
 
 </div>
