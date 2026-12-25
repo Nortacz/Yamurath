@@ -118,6 +118,7 @@ Five quality levels let the game run on older cards and still make newer ones sw
 
 ## Credits
 
+- **Game by Jakub Linart** – idea, design and project lead.
 - Models from [fab.com](https://www.fab.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified for the game: *Japanese Shrine – Traditional Temple* (Aumiella), *Japanese Torii Gate* (FOXYSCA), *pagoda and cherry blossom game scene baked* (RobLi), *Japanese Village House* (tris), *Hyena_A1* and *Hyena_A2* (Animated3D).
 - Other models and animations come from Epic Games content packs for Unreal Engine.
 - The voices are computer-generated with Qwen3-TTS (Apache 2.0).
@@ -205,6 +206,7 @@ Hra má pět stupňů grafiky, aby běžela i na starších kartách a nové po�
 
 ## Autoři a práva
 
+- **Autor hry: Jakub Linart** – nápad, návrh a vedení projektu.
 - Modely z [fab.com](https://www.fab.com), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), upravené pro hru: *Japanese Shrine – Traditional Temple* (Aumiella), *Japanese Torii Gate* (FOXYSCA), *pagoda and cherry blossom game scene baked* (RobLi), *Japanese Village House* (tris), *Hyena_A1* a *Hyena_A2* (Animated3D).
 - Další modely a animace jsou z balíčků Epic Games pro Unreal Engine.
 - Hlasy vytvořil počítač modelem Qwen3-TTS (licence Apache 2.0).
