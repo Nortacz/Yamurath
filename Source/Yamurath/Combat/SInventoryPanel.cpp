@@ -301,9 +301,9 @@ void SInventoryPanel::Construct(const FArguments& InArgs, ACombatPlayerControlle
 		}
 	}
 
-	const TCHAR* Kinds[] = { TEXT("Zbroj"), TEXT("Helma"), TEXT("Štít"), TEXT("Boty") };
+	const TCHAR* KindNames[] = { TEXT("Zbroj"), TEXT("Helma"), TEXT("Štít"), TEXT("Boty") };
 	const FName Places[] = { FName("Body"), FName("Helmet"), FName("Shield"), FName("Boots") };
-	for (int32 Kind = 0; Kind < UE_ARRAY_COUNT(Kinds); ++Kind)
+	for (int32 Kind = 0; Kind < UE_ARRAY_COUNT(KindNames); ++Kind)
 	{
 		for (const FName& Item : InOwner->GetOwnedArmor())
 		{
@@ -317,7 +317,7 @@ void SInventoryPanel::Construct(const FArguments& InArgs, ACombatPlayerControlle
 				Tile.Icon = Row->Icon;
 				Tile.Height = Row->Slot == EArmorSlot::Body ? 2 : 1;
 				Tile.bAllowed = bWorn || Row->Level <= InOwner->Level;
-				Tile.Tip = Tr(Kinds[Kind]) + TEXT("\n") + Tr(TEXT("Obrana +{0}"), { FString::Printf(TEXT("%.1f"), Row->Defense * Power) });
+				Tile.Tip = Tr(KindNames[Kind]) + TEXT("\n") + Tr(TEXT("Obrana +{0}"), { FString::Printf(TEXT("%.1f"), Row->Defense * Power) });
 				Tile.Tip += Row->HP > 0.0f ? TEXT("\n") + Tr(TEXT("Život +{0}"), { FMath::RoundToInt(Row->HP * Power) }) : FString();
 				Tile.Tip += TEXT("\n") + Tr(TEXT("Od levelu {0}"), { Row->Level });
 				Tile.Tip += !bWorn || bSmith ? (Tile.bAllowed || bSmith ? WearHint : TEXT("\n") + Tr(TEXT("Na tuhle věc máš malý level"))) : Row->Slot != EArmorSlot::Body ? TEXT("\n") + Tr(TEXT("Klikni: sundat")) : FString();

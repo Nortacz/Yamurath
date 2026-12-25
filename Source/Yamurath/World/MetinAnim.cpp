@@ -204,7 +204,8 @@ namespace
 				}
 			}
 
-			if (SlotWeight <= ZERO_ANIMWEIGHT_THRESH)
+			// pri vymene zbroje uprostred seku uz montaz nebezi, vaha z minuleho snimku ale zustala
+			if (SlotWeight <= ZERO_ANIMWEIGHT_THRESH || GetMontageEvaluationData().IsEmpty())
 			{
 				Output = Source;
 			}

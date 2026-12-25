@@ -15,6 +15,7 @@
 #include "Combat/STalkPanel.h"
 #include "Combat/SkillsComponent.h"
 #include "Combat/SMetinMenu.h"
+#include "Misc/ConfigUtilities.h"
 #include "GameFramework/HUD.h"
 #include "Combat/StatsComponent.h"
 #include "CombatCharacter.h"
@@ -2028,6 +2029,7 @@ private:
 		TFunction<void(double)> Act;
 		/** Kamera nejde s hrdinou, From a To jsou metry na mape */
 		bool bStill = false;
+		FName Armor = FName("Dragon");
 	};
 
 	void Prepare()
@@ -2038,10 +2040,6 @@ private:
 		// zadny novy level uprostred zaberu, jeho zare by vsechno prekryla
 		PC->Level = 30;
 		PC->EquipWeapon(FName("Moon"));
-		if (const FArmorRow* Row = PC->GetArmorTable()->FindRow<FArmorRow>(FName("Dragon"), TEXT("Film")))
-		{
-			Player->GetMesh()->SetSkeletalMesh(Row->Mesh.LoadSynchronous());
-		}
 		PC->GetHUD()->bShowHUD = false;
 		Camera = World->SpawnActor<ACameraActor>();
 		Camera->GetCameraComponent()->bConstrainAspectRatio = false;
@@ -2069,7 +2067,7 @@ private:
 					{
 						Player->AddMovementInput(Ahead, 0.35f);
 					}
-				} },
+				}, false, FName("Knight") },
 			{ TEXT("beh"), 4, 3.0, FVector(-3.4, 1.6, 0.3), FVector(-4.6, -1.6, 1.1), FVector(4, 0, 0.6), FVector(4, 0, 0.8), 66.0f, FVector(0.4, -188, 84.0), NAME_None, NAME_None, NAME_None, 0.0, [this](double Time)
 				{
 					DestroyAll<AMonster>(World);
@@ -2087,12 +2085,12 @@ private:
 						}
 						Player->AddMovementInput(Ahead);
 					}
-				} },
+				}, false, FName("Knight") },
 			{ TEXT("vlci"), 8, 1.6, FVector(-4.8, -3.6, 0.6), FVector(-2.0, 5.8, 1.2), Chest, Chest, 62.0f, FVector::ZeroVector, FName("AlphaWolf"), NAME_None, NAME_None, 0.0, [this](double Time)
 				{
 					Fight();
 					Once(0, Time > 3.0, [this] { Player->GetSkills()->Use(1); });
-				} },
+				}, false, FName("Radiant") },
 			{ TEXT("kamen"), 8, 2.5, FVector(-72.0, -138.4, 1.2), FVector(-61.5, -139.6, 2.6), FVector(-66, -132.6, 1.9), FVector(-66, -132.6, 1.6), 64.0f, FVector(-66, -135.6, 90.0), NAME_None, NAME_None, NAME_None, 0.0, [this](double Time)
 				{
 					const auto Hit = [this](float Part)
@@ -2117,8 +2115,8 @@ private:
 					}
 					Once(1, Time > 2.6, [this] { Player->GetSkills()->Use(3); });
 					Once(2, Time > 4.6, [&Hit] { Hit(100.0f); });
-				}, true },
-			{ TEXT("hrad"), 6, 5.0, FVector(196, -120, 12), FVector(182, -128, 40), FVector(146, -20, 34), FVector(138, 0, 34), 52.0f },
+				}, true, FName("Lion") },
+			{ TEXT("hrad"), 6, 5.0, FVector(206, -126, 34), FVector(180, -128, 42), FVector(146, -20, 24), FVector(140, -8, 28), 52.0f },
 			{ .Name = TEXT("general"), .Beats = 6, .Warm = 6.0, .Person = FName("General"), .Line = FName("Skreti_Nabidka"), .Said = 2.75 },
 			{ TEXT("skreti"), 8, 4.5, FVector(-6.4, 3.6, 0.8), FVector(-5.4, -4.6, 2.0), FVector(1, 0, 0.3), FVector(1, 0, 0.2), 64.0f, FVector(19, 171, 146.0), NAME_None, NAME_None, NAME_None, 0.0, [this](double Time)
 				{
@@ -2128,7 +2126,7 @@ private:
 					}
 					Once(0, Time > 1.6, [this] { Player->GetSkills()->Use(3); });
 					Once(1, Time > 4.4, [this] { Player->GetSkills()->Use(1); });
-				} },
+				}, false, FName("Tiger") },
 			{ TEXT("bazina"), 4, 1.6, FVector(-4.4, 1.2, -0.2), FVector(-5.4, -1.6, 0.8), FVector(4, 0, 0.4), FVector(4, 0, 0.3), 66.0f, FVector::ZeroVector, FName("Raptor"), NAME_None, NAME_None, 0.0, [this](double Time) { Fight(); } },
 			{ .Name = TEXT("duch"), .Beats = 4, .Warm = 5.0, .Person = FName("Duch"), .Line = FName("Mrtvi_Dik"), .Said = -0.5 },
 			{ TEXT("lava"), 6, 1.6, FVector(-6.6, -4.4, -0.1), FVector(-5.6, 4.4, 1.4), FVector(1.5, 0, 0.9), FVector(1.5, 0, 0.8), 66.0f, FVector::ZeroVector, FName("FireLord"), NAME_None, NAME_None, 0.0, [this](double Time)
@@ -2168,6 +2166,10 @@ private:
 		Frame = 0;
 		Done.Reset();
 		Player->DoComboAttackEnd();
+		if (const FArmorRow* Row = PC->GetArmorTable()->FindRow<FArmorRow>(Scene.Armor, TEXT("Film")))
+		{
+			Player->GetMesh()->SetSkeletalMesh(Row->Mesh.LoadSynchronous());
+		}
 		PC->SetViewTarget(Camera);
 		Camera->GetCameraComponent()->SetFieldOfView(Scene.Fov);
 
@@ -2314,11 +2316,10 @@ bool FWorldFilmTest::RunTest(const FString& Parameters)
 	Scalability::FQualityLevels Ultra;
 	Ultra.SetFromSingleQualityLevel(4);
 	Scalability::SetQualityLevels(Ultra);
-	// film se nataci snimek po snimku, na rychlosti nezalezi: jemnejsi obraz, delsi stiny a dohled nez v Ultra
+	// film se nataci snimek po snimku, na rychlosti nezalezi: stupen Extrem; obraz uz ma 1440 radku, vetsi vypocet by se do 4 GB nevesel
+	UE::ConfigUtilities::ApplyCVarSettingsFromIni(TEXT("Extrem@1"), *GScalabilityIni, ECVF_SetByScalability);
 	const TPair<const TCHAR*, float> Finer[] = {
-		{ TEXT("r.ScreenPercentage"), 130.0f }, { TEXT("r.ViewDistanceScale"), 2.2f }, { TEXT("r.Shadow.DistanceScale"), 2.5f }, { TEXT("r.Shadow.CSM.MaxCascades"), 4.0f },
-		{ TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor"), 16.0f }, { TEXT("r.Lumen.Reflections.DownsampleFactor"), 1.0f }, { TEXT("r.VolumetricFog.GridPixelSize"), 8.0f },
-		{ TEXT("r.MotionBlurQuality"), 4.0f }, { TEXT("r.BloomQuality"), 5.0f }, { TEXT("r.MaxAnisotropy"), 16.0f } };
+		{ TEXT("r.ScreenPercentage"), 100.0f }, { TEXT("r.MotionBlurQuality"), 4.0f }, { TEXT("r.BloomQuality"), 5.0f }, { TEXT("r.MaxAnisotropy"), 16.0f } };
 	for (const TPair<const TCHAR*, float>& Setting : Finer)
 	{
 		if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Setting.Key))

@@ -8,6 +8,13 @@
 
 *Single-player action RPG · Akční RPG pro jednoho hráče · Unreal Engine 5.9 · prototype 0.1*
 
+**by Jakub Linart**
+
+<!-- upoutavka -->
+[![Watch the trailer / Pustit upoutávku](Snimky/trailer.gif)](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_trailer_EN.mp4)
+
+**▶ Full trailer in 1440p / Celá upoutávka ve 1440p:** [English subtitles](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_trailer_EN.mp4) · [české titulky](https://github.com/Nortacz/Yamurath/releases/download/v0.1/Yamurath_upoutavka_CZ.mp4)
+<!-- /upoutavka -->
 
 </div>
 
@@ -33,10 +40,12 @@ Take the sword. Break the stones.
 | *Bamboo Forest* | *The waterfall above the hamlet* |
 | ![A thousand gates](Snimky/brany.jpg) | ![Village](Snimky/vesnice.jpg) |
 | *A Thousand Gates* | *The village at dawn* |
+| ![Lake](Snimky/jezero.jpg) | ![Swamp](Snimky/bazina.jpg) |
+| *The fisherman's pier* | *Something moves in the swamp* |
 
 **Combat that keeps moving.** Hold the attack and carve through a whole pack with a sword combo. Then light up the ground with four skills: Sword Aura, Spinning Slash, Lunge and Ground Slam.
 
-![Fighting a pack](Snimky/boj.jpg)
+![The Lord of Fire on his field of lava](Snimky/boj.jpg)
 
 **The Yamur Stones.** Thirteen of them are scattered across the land. Strike one and its guardians come running, wave after wave, until the stone cracks and gives up its loot.
 

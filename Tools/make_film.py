@@ -1,5 +1,5 @@
 """Slozi upoutavku ze zaberu, ktere natocil test Yamurath.World.Film: strih na doby hudby, hudba, hlasy, zvuky z hry, titulky a logo.
-python make_film.py zaznam_z_testu.log [vystup.mp4]; hudba je cela spocitana tady, zadna cizi nahravka"""
+python make_film.py zaznam_z_testu.log cesky.mp4 anglicky.mp4; rozliseni urci zabery, hudba je cela spocitana tady, zadna cizi nahravka"""
 import os
 import re
 import subprocess
@@ -15,16 +15,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 READY = os.path.join(ROOT, "Zdroje", "Prevedeno")
 FILM = os.path.join(ROOT, "Saved", "Film")
 BEAT = 25 / 30
-BAR_H = 138                                  # cerne pruhy filmoveho formatu, titulky jsou ve spodnim
-# (zaber, veta, od, do ve vete, o kolik drive nez zaber zazni, titulky)
+BAR_H = 138                                  # cerne pruhy filmoveho formatu, titulky jsou ve spodnim; miry plati pro 1080 radku
+# (zaber, veta, od, do ve vete, o kolik drive nez zaber zazni, titulky cesky a anglicky)
 LINES = [
-    ("usvit", "Vlci_Nabidka", 0.0, 2.5, -3.0, [(0.0, 2.6, "Vítej v Yamurathu, poutníku.")]),
-    ("starosta", "Vlci_Nabidka", 3.0, 8.05, 0.0, [(0.0, 5.0, "Od té noci, kdy z nebe spadly kameny, chodí vlci až k prvním domům.")]),
-    ("mnich", "Pagoda_Dik", 1.9, 8.85, 2.2, [(0.0, 1.9, "Ve svitcích stojí:"), (2.3, 6.9, "Až bude nebe plakat kámen, přijde bojovník.")]),
-    ("general", "Skreti_Nabidka", 2.75, 7.35, 0.0, [(0.0, 2.3, "Tohle jsou všichni vojáci, co mi zbyli."), (2.6, 4.9, "Na severu se sbírají skřeti.")]),
-    ("duch", "Mrtvi_Dik", 0.0, 2.1, -0.5, [(0.0, 2.3, "Ty mě… vidíš?")]),
-    ("poustevnik", "Zkouska_Dik", 6.0, 12.45, 1.7, [(0.0, 2.0, "Kameny budou padat dál."), (2.2, 5.1, "Ale země má strážce."), (5.3, 6.9, "Tebe.")]),
+    ("usvit", "Vlci_Nabidka", 0.0, 2.5, -3.0, [(0.0, 2.6, "Vítej v Yamurathu, poutníku.", "Welcome to Yamurath, traveller.")]),
+    ("starosta", "Vlci_Nabidka", 3.0, 8.05, 0.0, [(0.0, 5.0, "Od té noci, kdy z nebe spadly kameny, chodí vlci až k prvním domům.", "Since the night the stones fell, wolves come right up to the first houses.")]),
+    ("mnich", "Pagoda_Dik", 1.9, 8.85, 2.2, [(0.0, 1.9, "Ve svitcích stojí:", "The scrolls say:"), (2.3, 6.9, "Až bude nebe plakat kámen, přijde bojovník.", "When the sky weeps stone, a warrior will come.")]),
+    ("general", "Skreti_Nabidka", 2.75, 7.35, 0.0, [(0.0, 2.3, "Tohle jsou všichni vojáci, co mi zbyli.", "These are all the soldiers I have left."), (2.6, 4.9, "Na severu se sbírají skřeti.", "Orcs are gathering in the north.")]),
+    ("duch", "Mrtvi_Dik", 0.0, 2.1, -0.5, [(0.0, 2.3, "Ty mě… vidíš?", "You can… see me?")]),
+    ("poustevnik", "Zkouska_Dik", 6.0, 12.45, 1.7, [(0.0, 2.0, "Kameny budou padat dál.", "The stones will keep falling."), (2.2, 5.1, "Ale země má strážce.", "But the land has its guardian."), (5.3, 6.9, "Tebe.", "You.")]),
 ]
+GRADE = {"jezero": "eq=gamma=0.84:contrast=1.05:saturation=0.9", "vodopad": "eq=gamma=0.92:saturation=0.92"}   # presvicena trava na slunci
 TITLE = ("konec", 3.4)                       # logo: zaber a vterina v nem
 
 
@@ -114,16 +115,16 @@ def score(start, end, beats):
     return np.tanh(y / np.abs(y).max() * 2.2)
 
 
-def subtitle(text):
-    img = Image.new("RGBA", (1920, BAR_H))
-    font = ImageFont.truetype("C:/Windows/Fonts/georgia.ttf", 40)
+def subtitle(text, k):
+    img = Image.new("RGBA", (round(1920 * k), round(BAR_H * k)))
+    font = ImageFont.truetype("C:/Windows/Fonts/georgia.ttf", round(40 * k))
     d = ImageDraw.Draw(img)
-    assert d.textlength(text, font=font) < 1800, text
-    d.text((960, BAR_H // 2 - 4), text, font=font, fill=(240, 230, 208, 255), anchor="mm")
+    assert d.textlength(text, font=font) < 1800 * k, text
+    d.text((960 * k, (BAR_H / 2 - 4) * k), text, font=font, fill=(240, 230, 208, 255), anchor="mm")
     return img
 
 
-def main(log, target):
+def main(log, targets):
     found = [m.groups() for m in re.finditer(r"ZABER (\w+) ([\d.]+)", log)]
     begin = {name: float(at) for name, at in found}
     names = [name for name, _ in found]
@@ -136,6 +137,10 @@ def main(log, target):
         end[n] = b
     total = b * BEAT
     print("zaberu", len(names), "delka %.1f s" % total)
+    with Image.open(os.path.join(FILM, names[0], "0000.png")) as first:
+        width, height = first.size
+    scale = height / 1080
+    bar = round(BAR_H * scale)
 
     voices, effects = np.zeros((2, int(total * SR))), np.zeros((2, int(total * SR)))
     overlays = []
@@ -146,7 +151,7 @@ def main(log, target):
         x[:, -edge:] *= np.linspace(1, 0, edge)
         at = start[name] * BEAT - early
         put(voices, at, x / np.abs(x).max() * 0.85)
-        overlays += [(at + s, at + e, subtitle(text), (0, 1080 - BAR_H)) for s, e, text in texts]
+        overlays += [(at + s, at + e, [subtitle(text, scale) for text in both]) for s, e, *both in texts]
     cache = {}
     for sound, when, volume, pitch, far in re.findall(r"ZVUK (\w+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)", log):
         for name in names:
@@ -178,33 +183,42 @@ def main(log, target):
         f.setframerate(SR)
         f.writeframes((y.T * 32767).astype("<i2").tobytes())
 
-    logo = Image.open(os.path.join(READY, "Uvod", "Logo.png")).convert("RGBA").resize((1100, 506), Image.LANCZOS)
-    shade = Image.new("RGBA", (1920, 1080))
-    glow = Image.new("L", (1920, 1080))
-    ImageDraw.Draw(glow).ellipse((300, 260, 1620, 820), fill=150)
-    shade.putalpha(glow.filter(ImageFilter.GaussianBlur(140)))
-    shade.alpha_composite(logo, (410, 287))
-    overlays.append((start[TITLE[0]] * BEAT + TITLE[1], total, shade, (0, 0)))
+    logo = Image.open(os.path.join(READY, "Uvod", "Logo.png")).convert("RGBA").resize((round(1100 * scale), round(506 * scale)), Image.LANCZOS)
+    shade = Image.new("RGBA", (width, height))
+    glow = Image.new("L", (width, height))
+    ImageDraw.Draw(glow).ellipse([v * scale for v in (300, 260, 1620, 820)], fill=150)
+    shade.putalpha(glow.filter(ImageFilter.GaussianBlur(140 * scale)))
+    shade.alpha_composite(logo, (round(410 * scale), round(287 * scale)))
 
     args = ["ffmpeg", "-y", "-loglevel", "error"]
     for n in names:
         args += ["-framerate", "30", "-i", os.path.join(FILM, n, "%04d.png")]
-    for i, (_, _, img, _) in enumerate(overlays):
-        path = os.path.join(FILM, f"titulek{i}.png")
-        img.save(path)
-        args += ["-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", path]
-    args += ["-i", sound]
     k = len(names)
-    graph = "".join(f"[{i}:v]" for i in range(k)) + f"concat=n={k}:v=1,format=yuv420p,drawbox=0:0:1920:{BAR_H}:black:fill,drawbox=0:{1080 - BAR_H}:1920:{BAR_H}:black:fill,fade=in:st=0:d=1.6[v0]"
-    for i, (a, z, _, (x, y0)) in enumerate(overlays):
-        big = i == len(overlays) - 1
-        ends = "" if big else f",fade=out:st={z - 0.25:.3f}:d=0.25:alpha=1"
-        graph += f";[{k + i}:v]format=rgba,fade=in:st={a:.3f}:d={0.7 if big else 0.25}:alpha=1{ends}[s{i}];[v{i}][s{i}]overlay={x}:{y0}:enable='between(t,{a:.3f},{z:.3f})'[v{i + 1}]"
-    graph += f";[v{len(overlays)}]fade=out:st={total - 1.8:.3f}:d=1.8[v]"
-    args += ["-filter_complex", graph, "-map", "[v]", "-map", f"{k + len(overlays)}:a", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", f"{total:.3f}", target]
-    subprocess.run(args, check=True)
-    print("HOTOVO", target, "%.1f MB" % (os.path.getsize(target) / 1e6))
 
+    def still(name, img):
+        """Prida obrazek jako vstup a vrati jeho poradi"""
+        path = os.path.join(FILM, name + ".png")
+        img.save(path)
+        args.extend(["-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", path])
+        return args.count("-i") - 1
+
+    at = start[TITLE[0]] * BEAT + TITLE[1]
+    graph = "".join(f"[{i}:v]{GRADE.get(n, 'null')}[c{i}];" for i, n in enumerate(names)) + "".join(f"[c{i}]" for i in range(k))
+    graph += f"concat=n={k}:v=1,format=yuv420p,drawbox=0:0:{width}:{bar}:black:fill,drawbox=0:{height - bar}:{width}:{bar}:black:fill,fade=in:st=0:d=1.6[film]"
+    graph += f";[{still('logo', shade)}:v]format=rgba,fade=in:st={at:.3f}:d=0.7:alpha=1[logo];[film][logo]overlay=0:0:enable='gte(t,{at:.3f})',fade=out:st={total - 1.8:.3f}:d=1.8,split={len(targets)}"
+    graph += "".join(f"[v{t}_0]" for t in range(len(targets)))
+    for t in range(len(targets)):
+        for i, (a, z, both) in enumerate(overlays):
+            graph += f";[{still(f'titulek{t}_{i}', both[t])}:v]format=rgba,fade=in:st={a:.3f}:d=0.25:alpha=1,fade=out:st={z - 0.25:.3f}:d=0.25:alpha=1[s{t}_{i}]"
+            graph += f";[v{t}_{i}][s{t}_{i}]overlay=0:{height - bar}:enable='between(t,{a:.3f},{z:.3f})'[v{t}_{i + 1}]"
+    args += ["-i", sound]
+    voice = args.count("-i") - 1
+    args += ["-filter_complex", graph]
+    for t, target in enumerate(targets):
+        args += ["-map", f"[v{t}_{len(overlays)}]", "-map", f"{voice}:a", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", f"{total:.3f}", target]
+    subprocess.run(args, check=True)
+    for target in targets:
+        print("HOTOVO", target, "%.1f MB" % (os.path.getsize(target) / 1e6))
 
 if __name__ == "__main__":
-    main(open(sys.argv[1], encoding="utf-8", errors="ignore").read(), sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "Yamurath_ukazka.mp4"))
+    main(open(sys.argv[1], encoding="utf-8", errors="ignore").read(), sys.argv[2:])

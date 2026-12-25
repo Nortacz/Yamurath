@@ -232,14 +232,14 @@ void SMetinMenu::ShowControls()
 		MetinStyle::Text(Tr(Waiting == EGameKey::Count ? TEXT("Klikni na klávesu, kterou chceš změnit.") : TEXT("Teď zmáčkni novou klávesu nebo tlačítko myši. Esc to zruší.")), 13, MetinStyle::Pale, TEXT("Regular"))
 	];
 
-	const TSharedRef<SHorizontalBox> Columns = SNew(SHorizontalBox);
+	const TSharedRef<SHorizontalBox> Halves = SNew(SHorizontalBox);
 	constexpr int32 Count = static_cast<int32>(EGameKey::Count);
 	TSharedPtr<SVerticalBox> Column;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		if (Index % ((Count + 1) / 2) == 0)
 		{
-			Columns->AddSlot().AutoWidth().Padding(16.0f, 0.0f)[ SAssignNew(Column, SVerticalBox) ];
+			Halves->AddSlot().AutoWidth().Padding(16.0f, 0.0f)[ SAssignNew(Column, SVerticalBox) ];
 		}
 		const EGameKey Action = static_cast<EGameKey>(Index);
 		const bool bWaits = Waiting == Action;
@@ -258,7 +258,7 @@ void SMetinMenu::ShowControls()
 		];
 		Spots.Add(FName("Klavesa", Index + 1), Button);
 	}
-	List->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 14.0f)[ Columns ];
+	List->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 14.0f)[ Halves ];
 	AddButton("Vychozi", Tr(TEXT("Obnovit výchozí")), [this]()
 	{
 		KeyBindings::Reset();

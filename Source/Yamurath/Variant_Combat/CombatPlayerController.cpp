@@ -190,13 +190,13 @@ void ACombatPlayerController::GainXP(int32 Amount)
 
 	if (const ACombatGameMode* Mode = GetWorld()->GetAuthGameMode<ACombatGameMode>())
 	{
-		const FLinearColor Gold(1.0f, 0.65f, 0.12f);
+		const FLinearColor LevelColor(1.0f, 0.65f, 0.12f);
 		const FVector Feet = CombatCharacter->GetActorLocation() - FVector(0.0f, 0.0f, 85.0f);
-		AFlashEffect::Spawn(GetWorld(), Mode->BeamMesh, Feet, Gold, FVector(1.0f, 1.0f, 0.2f), FVector(0.7f, 0.7f, 2.0f), 1.6f, CombatCharacter);
-		AFlashEffect::Spawn(GetWorld(), Mode->RingMesh, Feet + FVector(0.0f, 0.0f, 10.0f), Gold, FVector(0.5f), FVector(4.0f), 0.9f, CombatCharacter);
+		AFlashEffect::Spawn(GetWorld(), Mode->BeamMesh, Feet, LevelColor, FVector(1.0f, 1.0f, 0.2f), FVector(0.7f, 0.7f, 2.0f), 1.6f, CombatCharacter);
+		AFlashEffect::Spawn(GetWorld(), Mode->RingMesh, Feet + FVector(0.0f, 0.0f, 10.0f), LevelColor, FVector(0.5f), FVector(4.0f), 0.9f, CombatCharacter);
 		ACombatGameMode::PlayFx(CombatCharacter, "Level", FVector(0.0, 0.0, -90.0), 1.0f, true);
-		AFlashEffect::SpawnLight(CombatCharacter, Gold, 90.0f, 1500.0f, 2.4f);
-		AFlashEffect::SpawnSeal(CombatCharacter, "ZnakLevel", Gold, 380.0f, 3.2f);
+		AFlashEffect::SpawnLight(CombatCharacter, LevelColor, 90.0f, 1500.0f, 2.4f);
+		AFlashEffect::SpawnSeal(CombatCharacter, "ZnakLevel", LevelColor, 380.0f, 3.2f);
 	}
 }
 
